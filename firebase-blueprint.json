@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user profile, encrypted ZKP Testimony Score, and Crypton/Stablecoin Barter wallet.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "churchName": { "type": "string", "description": "Local church or congregation." },
+        "rnsIdentityHash": { "type": "string", "description": "128-bit Reticulum identity hash." },
+        "testimonyScore": { "type": "integer", "description": "Encrypted ZKP merit score (0-100)." },
+        "zkpCommitmentHash": { "type": "string", "description": "Zero-knowledge proof commitment digest." },
+        "crpBalance": { "type": "number", "description": "Crypton (CRP) balance." },
+        "uusdBalance": { "type": "number", "description": "UUSD/USDT stablecoin backing balance." },
+        "brzBalance": { "type": "number", "description": "BRZ stablecoin balance." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "testimonyScore", "crpBalance", "uusdBalance", "createdAt", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "User-authored post in the APP'stolic feed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorBadge": { "type": "string" },
+        "category": { "type": "string" },
+        "content": { "type": "string" },
+        "verse": { "type": "string" },
+        "amens": { "type": "integer" },
+        "praying": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "category", "content", "amens", "praying", "createdAt", "updatedAt"]
+    },
+    "CommunityEntity": {
+      "title": "CommunityEntity",
+      "description": "Facebook-style Profile, Page, or Group created by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "entityType": { "type": "string", "enum": ["PERFIL", "PAGINA", "GRUPO"] },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "memberCount": { "type": "integer" },
+        "joined": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "entityType", "name", "category", "description", "memberCount", "joined", "createdAt", "updatedAt"]
+    },
+    "BarterListing": {
+      "title": "BarterListing",
+      "description": "Barter marketplace offer compatible with Crypton (CRP) and Stablecoins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "sellerRnsHash": { "type": "string" },
+        "title": { "type": "string" },
+        "seeking": { "type": "string" },
+        "category": { "type": "string" },
+        "valueUusd": { "type": "number" },
+        "escrowAsset": { "type": "string" },
+        "pureBarter": { "type": "boolean" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sellerName", "title", "seeking", "category", "valueUusd", "escrowAsset", "pureBarter", "status", "createdAt", "updatedAt"]
+    },
+    "DreamEntry": {
+      "title": "DreamEntry",
+      "description": "Community Dream Wall entry supported via Barter, Crypton, or Stablecoins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "goalUusd": { "type": "number" },
+        "raisedUusd": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "title", "description", "goalUusd", "raisedUusd", "createdAt", "updatedAt"]
+    },
+    "CaravanRoute": {
+      "title": "CaravanRoute",
+      "description": "Logistical caravan anchored to a Reticulum antenna and worship point.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "antennaLabel": { "type": "string" },
+        "worshipPoint": { "type": "string" },
+        "logisticsSummary": { "type": "string" },
+        "seatsAvailable": { "type": "integer" },
+        "joined": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "antennaLabel", "worshipPoint", "logisticsSummary", "seatsAvailable", "joined", "createdAt", "updatedAt"]
+    },
+    "RnsChatMessage": {
+      "title": "RnsChatMessage",
+      "description": "LXMF / Reticulum mesh chat message persisted for the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "peerId": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "content": { "type": "string" },
+        "deliveryMode": { "type": "string" },
+        "packetMeta": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "peerId", "senderRole", "content", "deliveryMode", "packetMeta", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User account, ZKP score state, and Crypton/Stablecoin wallet."
+    },
+    "/users/{userId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "User-authored community posts."
+    },
+    "/users/{userId}/entities/{entityId}": {
+      "schema": { "$ref": "#/entities/CommunityEntity" },
+      "description": "User-created Profiles, Pages, and Groups."
+    },
+    "/users/{userId}/barter_items/{itemId}": {
+      "schema": { "$ref": "#/entities/BarterListing" },
+      "description": "User-created Barter listings."
+    },
+    "/users/{userId}/dreams/{dreamId}": {
+      "schema": { "$ref": "#/entities/DreamEntry" },
+      "description": "User-created Dream Wall entries."
+    },
+    "/users/{userId}/caravans/{caravanId}": {
+      "schema": { "$ref": "#/entities/CaravanRoute" },
+      "description": "User-created logistical caravans."
+    },
+    "/users/{userId}/rns_messages/{msgId}": {
+      "schema": { "$ref": "#/entities/RnsChatMessage" },
+      "description": "Persisted Reticulum LXMF chat messages."
+    }
+  }
+}

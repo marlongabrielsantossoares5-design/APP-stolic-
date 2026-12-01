@@ -1,0 +1,6 @@
+{
+  "name": "APP'stolic",
+  "description": "Rede social cristã com Comunidade Barter (Crypton & Stablecoins), Score de Testemunho ZKP, Mural de Sonhos, Mapa de Cultos & Caravanas RNS e Chat Reticulum estilo WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,223 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('churchName' in data) || (data.churchName is string && data.churchName.size() <= 100)) &&
+             (!('rnsIdentityHash' in data) || (data.rnsIdentityHash is string && data.rnsIdentityHash.size() <= 80)) &&
+             data.testimonyScore is int && data.testimonyScore >= 0 && data.testimonyScore <= 100 &&
+             (!('zkpCommitmentHash' in data) || (data.zkpCommitmentHash is string && data.zkpCommitmentHash.size() <= 128)) &&
+             data.crpBalance is number && data.crpBalance >= 0 && data.crpBalance <= 10000000 &&
+             data.uusdBalance is number && data.uusdBalance >= 0 && data.uusdBalance <= 10000000 &&
+             (!('brzBalance' in data) || (data.brzBalance is number && data.brzBalance >= 0 && data.brzBalance <= 10000000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCommunityPost(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             (!('authorBadge' in data) || (data.authorBadge is string && data.authorBadge.size() <= 60)) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 1500 &&
+             (!('verse' in data) || (data.verse is string && data.verse.size() <= 300)) &&
+             data.amens is int && data.amens >= 0 &&
+             data.praying is int && data.praying >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCommunityEntity(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.entityType in ['PERFIL', 'PAGINA', 'GRUPO'] &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 400 &&
+             data.memberCount is int && data.memberCount >= 0 &&
+             data.joined is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBarterListing(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 80 &&
+             (!('sellerRnsHash' in data) || (data.sellerRnsHash is string && data.sellerRnsHash.size() <= 80)) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.seeking is string && data.seeking.size() >= 2 && data.seeking.size() <= 200 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 40 &&
+             data.valueUusd is number && data.valueUusd >= 1 && data.valueUusd <= 1000000 &&
+             data.escrowAsset is string && data.escrowAsset.size() >= 2 && data.escrowAsset.size() <= 40 &&
+             data.pureBarter is bool &&
+             data.status in ['ACTIVE', 'ESCROW_LOCKED', 'COMPLETED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDreamEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 400 &&
+             data.goalUusd is number && data.goalUusd >= 1 && data.goalUusd <= 1000000 &&
+             data.raisedUusd is number && data.raisedUusd >= 0 && data.raisedUusd <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCaravanRoute(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+             data.antennaLabel is string && data.antennaLabel.size() >= 2 && data.antennaLabel.size() <= 80 &&
+             data.worshipPoint is string && data.worshipPoint.size() >= 2 && data.worshipPoint.size() <= 100 &&
+             data.logisticsSummary is string && data.logisticsSummary.size() >= 2 && data.logisticsSummary.size() <= 250 &&
+             data.seatsAvailable is int && data.seatsAvailable >= 0 && data.seatsAvailable <= 100 &&
+             data.joined is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRnsChatMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.peerId is string && data.peerId.size() >= 1 && data.peerId.size() <= 80 &&
+             data.senderRole in ['ME', 'PEER'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 1000 &&
+             data.deliveryMode is string && data.deliveryMode.size() >= 1 && data.deliveryMode.size() <= 50 &&
+             data.packetMeta is string && data.packetMeta.size() >= 1 && data.packetMeta.size() <= 150 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'testimonyScore', 'crpBalance', 'uusdBalance', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'churchName', 'rnsIdentityHash', 'testimonyScore', 'zkpCommitmentHash', 'crpBalance', 'uusdBalance', 'brzBalance', 'createdAt', 'updatedAt']) &&
+                       isValidUserAccount(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserAccount(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'churchName', 'rnsIdentityHash', 'testimonyScore', 'zkpCommitmentHash', 'crpBalance', 'uusdBalance', 'brzBalance', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /posts/{postId} {
+        allow get: if isOwner(userId) && isValidId(postId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(postId) &&
+                         incoming().keys().hasAll(['userId', 'authorName', 'category', 'content', 'amens', 'praying', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'authorName', 'authorBadge', 'category', 'content', 'verse', 'amens', 'praying', 'createdAt', 'updatedAt']) &&
+                         isValidCommunityPost(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(postId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCommunityPost(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['amens', 'praying', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(postId);
+      }
+
+      match /entities/{entityId} {
+        allow get: if isOwner(userId) && isValidId(entityId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(entityId) &&
+                         incoming().keys().hasAll(['userId', 'entityType', 'name', 'category', 'description', 'memberCount', 'joined', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'entityType', 'name', 'category', 'description', 'memberCount', 'joined', 'createdAt', 'updatedAt']) &&
+                         isValidCommunityEntity(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(entityId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCommunityEntity(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'joined', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(entityId);
+      }
+
+      match /barter_items/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'sellerName', 'title', 'seeking', 'category', 'valueUusd', 'escrowAsset', 'pureBarter', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sellerName', 'sellerRnsHash', 'title', 'seeking', 'category', 'valueUusd', 'escrowAsset', 'pureBarter', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidBarterListing(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(itemId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'COMPLETED' &&
+                         isValidBarterListing(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /dreams/{dreamId} {
+        allow get: if isOwner(userId) && isValidId(dreamId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(dreamId) &&
+                         incoming().keys().hasAll(['userId', 'authorName', 'title', 'description', 'goalUusd', 'raisedUusd', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'authorName', 'title', 'description', 'goalUusd', 'raisedUusd', 'createdAt', 'updatedAt']) &&
+                         isValidDreamEntry(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(dreamId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidDreamEntry(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['raisedUusd', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(dreamId);
+      }
+
+      match /caravans/{caravanId} {
+        allow get: if isOwner(userId) && isValidId(caravanId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(caravanId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'antennaLabel', 'worshipPoint', 'logisticsSummary', 'seatsAvailable', 'joined', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'antennaLabel', 'worshipPoint', 'logisticsSummary', 'seatsAvailable', 'joined', 'createdAt', 'updatedAt']) &&
+                         isValidCaravanRoute(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(caravanId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCaravanRoute(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['seatsAvailable', 'joined', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(caravanId);
+      }
+
+      match /rns_messages/{msgId} {
+        allow get: if isOwner(userId) && isValidId(msgId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(msgId) &&
+                         incoming().keys().hasAll(['userId', 'peerId', 'senderRole', 'content', 'deliveryMode', 'packetMeta', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'peerId', 'senderRole', 'content', 'deliveryMode', 'packetMeta', 'createdAt']) &&
+                         isValidRnsChatMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(msgId);
+      }
+    }
+  }
+}
